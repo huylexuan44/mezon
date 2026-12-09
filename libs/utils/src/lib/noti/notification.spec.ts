@@ -433,15 +433,13 @@ type MockNotificationInstance = {
 type GlobalWithBrowser = {
 	window?: unknown;
 	Notification?: unknown;
-	WebSocket?: unknown;
-	localStorage?: unknown;
 };
 
 describe('MezonNotificationService pushNotification fallback', () => {
 	const globalObj = globalThis as unknown as GlobalWithBrowser;
 	let originalWindow: unknown;
 	let originalNotification: unknown;
-	let originalLocalStorage: unknown;
+	const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
 	let createdNotifications: MockNotificationInstance[];
 	let mockWindow: {
 		Notification: unknown;
@@ -453,7 +451,6 @@ describe('MezonNotificationService pushNotification fallback', () => {
 	beforeEach(() => {
 		originalWindow = globalObj.window;
 		originalNotification = globalObj.Notification;
-		originalLocalStorage = globalObj.localStorage;
 		createdNotifications = [];
 
 		class MockNotification {
@@ -476,9 +473,7 @@ describe('MezonNotificationService pushNotification fallback', () => {
 
 		globalObj.window = mockWindow;
 		globalObj.Notification = MockNotification;
-		globalObj.localStorage = {
-			getItem: () => null
-		};
+		Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null } });
 	});
 
 	afterEach(() => {
@@ -492,11 +487,8 @@ describe('MezonNotificationService pushNotification fallback', () => {
 		} else {
 			globalObj.Notification = originalNotification;
 		}
-		if (originalLocalStorage === undefined) {
-			delete globalObj.localStorage;
-		} else {
-			globalObj.localStorage = originalLocalStorage;
-		}
+		if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+		else Reflect.deleteProperty(globalThis, 'localStorage');
 	});
 
 	const triggerFallbackClick = (link: string) => {
