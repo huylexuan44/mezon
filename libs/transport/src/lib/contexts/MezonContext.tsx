@@ -328,7 +328,7 @@ export type MezonContextValue = {
 	confirmAuthenticateOTP: (data: ApiLinkAccountConfirmRequest) => Promise<ApiSession>;
 	authenticateSMSOTPRequest: (phone: string) => Promise<ApiLinkAccountConfirmRequest>;
 
-	logOutMezon: (device_id?: string, platform?: string, clearSession?: boolean) => Promise<void>;
+	logOutMezon: () => Promise<void>;
 	revokeSession: (session: ApiSession, deviceId?: string, platform?: string) => Promise<void>;
 	connectWithSession: (session: ApiSession) => Promise<ApiSession>;
 	createSocket: () => Promise<any>;

@@ -284,7 +284,7 @@ export const logOut = createAsyncThunk(
 		}
 		thunkAPI.dispatch(liveStreamActions.requestStop('user'));
 		try {
-			await mezon?.logOutMezon?.(device_id, platform, !sessionState);
+			await mezon?.logOutMezon?.();
 		} catch (error) {
 			console.error('error: ', error);
 		}

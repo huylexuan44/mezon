@@ -336,7 +336,7 @@ describe('logOutMezon', () => {
 	it('closes the socket and clears the session without a second server logout (logOut revokes first)', async () => {
 		const context = mountContext();
 
-		await context.logOutMezon('user', 'desktop');
+		await context.logOutMezon();
 
 		expect(sessionLogout).not.toHaveBeenCalled();
 		expect(calls).toEqual(['disconnect:false']);
